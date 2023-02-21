@@ -378,4 +378,13 @@ describe('Mutex tests', () => {
       });
   });
 
+  it('should "getLocks"', async () => {
+    const mutex = new Mutex();
+    const arrKeys=['1', 'key'];
+
+    const lock= await mutex.acquire(arrKeys);
+
+    assert.deepEqual(mutex.getLocks(), arrKeys);
+    mutex.release(lock);
+  });
 });

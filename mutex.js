@@ -1,11 +1,16 @@
 class Mutex {
   constructor() {
-    this._locked = new Map();
+    this._locked = new Set();
     this._queue = new Map();
   }
   isLocked(key) {
-    return !!this._locked.get(key);
+    return this._locked.has(key);
   }
+
+  getLocks(){
+      return Array.from(this._locked.keys());
+  }
+
   acquire(keys, asyncFuncExclusive) {
     if (typeof asyncFuncExclusive === 'function')
       return this.runExclusive(keys, asyncFuncExclusive)
@@ -21,7 +26,7 @@ class Mutex {
       if (!this._queue.has(key))
         this._queue.set(key, []);
       _promises.push(new Promise(resolve => this._queue.get(key).push(resolve)));
-      if (!this._locked.get(key)) {
+      if (!this._locked.has(key)) {
         this._dispatchNext(key);
       }
     }
@@ -55,7 +60,7 @@ class Mutex {
   }
   _dispatchNext(key) {
     if (this._queue.get(key).length > 0) {
-      this._locked.set(key, true);
+      this._locked.add(key);
       const resolve = this._queue.get(key).shift();
       if (resolve) {
         resolve(this._dispatchNext.bind(this, key));
